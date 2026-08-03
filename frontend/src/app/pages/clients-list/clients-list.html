@@ -1,0 +1,108 @@
+<div class="page">
+  <div class="entete">
+    <div>
+      <h1>Clients</h1>
+      <p class="soustitre">{{ totalElements() }} client(s) enregistré(s)</p>
+    </div>
+    <a routerLink="/clients/nouveau" class="bouton-principal">+ Nouveau client</a>
+  </div>
+
+  <div class="barre-outils">
+    <div class="recherche">
+      <svg class="icone-recherche" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="9" cy="9" r="6.5" stroke="currentColor" stroke-width="1.6" />
+        <path d="M17 17L13.5 13.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
+      </svg>
+      <input
+        type="text"
+        placeholder="Rechercher par nom ou téléphone…"
+        [value]="recherche()"
+        (input)="onRechercheChange($any($event.target).value)"
+      />
+    </div>
+  </div>
+
+  @if (erreur()) {
+    <div class="bandeau-erreur">{{ erreur() }}</div>
+  }
+
+  <div class="carte-tableau">
+    @if (chargement()) {
+      <div class="etat-vide">Chargement…</div>
+    } @else if (clients().length === 0) {
+      <div class="etat-vide">
+        <p>Aucun client trouvé.</p>
+        @if (recherche()) {
+          <p class="etat-vide-detail">Essayez un autre terme de recherche.</p>
+        } @else {
+          <a routerLink="/clients/nouveau" class="lien-accent">Créer le premier client</a>
+        }
+      </div>
+    } @else {
+      <table>
+        <thead>
+          <tr>
+            <th>Nom</th>
+            <th>Téléphone</th>
+            <th>Email</th>
+            <th>Adresse</th>
+            <th class="col-actions">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (client of clients(); track client.id) {
+            <tr>
+              <td class="cell-nom">{{ client.nom }}</td>
+              <td class="cell-mono">{{ client.telephone }}</td>
+              <td>{{ client.email || '—' }}</td>
+              <td class="cell-muted">{{ client.adresse || '—' }}</td>
+              <td class="col-actions">
+                <a [routerLink]="['/clients', client.id, 'modifier']" class="bouton-icone" title="Modifier">
+                  Modifier
+                </a>
+                <button type="button" class="bouton-icone danger" (click)="demanderSuppression(client)">
+                  Supprimer
+                </button>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+
+      <div class="pagination">
+        <span class="pagination-info">Page {{ page() + 1 }} sur {{ totalPages() || 1 }}</span>
+        <div class="pagination-boutons">
+          <button type="button" (click)="pagePrecedente()" [disabled]="page() === 0">← Précédent</button>
+          <button type="button" (click)="pageSuivante()" [disabled]="page() + 1 >= totalPages()">Suivant →</button>
+        </div>
+      </div>
+    }
+  </div>
+</div>
+
+@if (clientASupprimer(); as client) {
+  <div class="overlay">
+    <div class="dialogue">
+      <h2>Supprimer ce client ?</h2>
+      <p>
+        Vous êtes sur le point de supprimer <strong>{{ client.nom }}</strong> ({{ client.telephone }}). Cette action
+        est irréversible.
+      </p>
+      <div class="dialogue-actions">
+        <button type="button" class="bouton-secondaire" (click)="annulerSuppression()">Annuler</button>
+        <button
+          type="button"
+          class="bouton-danger"
+          (click)="confirmerSuppression()"
+          [disabled]="suppressionEnCours()"
+        >
+          @if (suppressionEnCours()) {
+            Suppression…
+          } @else {
+            Supprimer
+          }
+        </button>
+      </div>
+    </div>
+  </div>
+}

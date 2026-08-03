@@ -1,0 +1,79 @@
+<div class="page">
+  <a routerLink="/clients" class="lien-retour">← Retour à la liste</a>
+
+  <div class="carte-formulaire">
+    <h1>{{ modeEdition() ? 'Modifier le client' : 'Nouveau client' }}</h1>
+
+    @if (chargementInitial()) {
+      <p class="etat-chargement">Chargement du client…</p>
+    } @else {
+      <form [formGroup]="form" (ngSubmit)="soumettre()">
+        <label class="champ">
+          <span class="etiquette">Nom <span class="obligatoire">*</span></span>
+          <input type="text" formControlName="nom" placeholder="Ex. Amadou Ndiaye" />
+          @if (form.get('nom')?.touched && form.get('nom')?.errors) {
+            <span class="erreur-champ">
+              @if (form.get('nom')?.errors?.['required']) {
+                Le nom est obligatoire.
+              } @else if (form.get('nom')?.errors?.['maxlength']) {
+                Le nom est trop long (120 caractères max).
+              } @else if (form.get('nom')?.errors?.['serveur']) {
+                {{ form.get('nom')?.errors?.['serveur'] }}
+              }
+            </span>
+          }
+        </label>
+
+        <label class="champ">
+          <span class="etiquette">Téléphone <span class="obligatoire">*</span></span>
+          <input type="text" formControlName="telephone" placeholder="Ex. +221771234567" />
+          @if (form.get('telephone')?.touched && form.get('telephone')?.errors) {
+            <span class="erreur-champ">
+              @if (form.get('telephone')?.errors?.['required']) {
+                Le téléphone est obligatoire.
+              } @else if (form.get('telephone')?.errors?.['pattern']) {
+                Format de téléphone invalide.
+              } @else if (form.get('telephone')?.errors?.['serveur']) {
+                {{ form.get('telephone')?.errors?.['serveur'] }}
+              }
+            </span>
+          }
+        </label>
+
+        <label class="champ">
+          <span class="etiquette">Email</span>
+          <input type="email" formControlName="email" placeholder="Ex. amadou&#64;example.com" />
+          @if (form.get('email')?.touched && form.get('email')?.errors) {
+            <span class="erreur-champ">
+              @if (form.get('email')?.errors?.['email']) {
+                Format d'email invalide.
+              } @else if (form.get('email')?.errors?.['serveur']) {
+                {{ form.get('email')?.errors?.['serveur'] }}
+              }
+            </span>
+          }
+        </label>
+
+        <label class="champ">
+          <span class="etiquette">Adresse</span>
+          <input type="text" formControlName="adresse" placeholder="Ex. Thiès, Sénégal" />
+        </label>
+
+        @if (erreurGenerale()) {
+          <p class="message-erreur">{{ erreurGenerale() }}</p>
+        }
+
+        <div class="actions">
+          <a routerLink="/clients" class="bouton-secondaire">Annuler</a>
+          <button type="submit" class="bouton-principal" [disabled]="enregistrement()">
+            @if (enregistrement()) {
+              Enregistrement…
+            } @else {
+              {{ modeEdition() ? 'Enregistrer les modifications' : 'Créer le client' }}
+            }
+          </button>
+        </div>
+      </form>
+    }
+  </div>
+</div>

@@ -1,0 +1,48 @@
+spring:
+  application:
+    name: gestion-clients
+
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/vnr_clients}
+    username: ${DB_USERNAME:postgres}
+    password: ${DB_PASSWORD:postgres123}
+    driver-class-name: org.postgresql.Driver
+
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    show-sql: false
+    properties:
+      hibernate:
+        format_sql: true
+        jdbc:
+          time_zone: UTC
+    open-in-view: false
+
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+    baseline-on-migrate: true
+
+server:
+  port: ${SERVER_PORT:8080}
+  error:
+    include-message: always
+
+security:
+  jwt:
+    secret: ${JWT_SECRET:cGxlYXNlLWNoYW5nZS10aGlzLXNlY3JldC1rZXktaW4tcHJvZHVjdGlvbi1taW4tMjU2LWJpdHM=}
+    expiration-ms: ${JWT_EXPIRATION_MS:3600000}
+
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
+    operations-sorter: method
+    tags-sorter: alpha
+  api-docs:
+    path: /v3/api-docs
+
+logging:
+  level:
+    org.springframework.security: INFO
+    com.vnr.gestionclients: DEBUG

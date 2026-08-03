@@ -1,0 +1,38 @@
+<div class="ecran">
+  <div class="carte">
+    <div class="marque">
+      <span class="marque-vnr">VNR</span>
+      <span class="marque-trait"></span>
+      <span class="marque-module">Gestion des Clients</span>
+    </div>
+
+    <h1>Connexion</h1>
+    <p class="sous-titre">Accédez à l'espace de gestion des clients.</p>
+
+    <form [formGroup]="form" (ngSubmit)="soumettre()" class="formulaire">
+      <label class="champ">
+        <span class="etiquette">Nom d'utilisateur</span>
+        <input type="text" formControlName="username" placeholder="admin" autocomplete="username" />
+      </label>
+
+      <label class="champ">
+        <span class="etiquette">Mot de passe</span>
+        <input type="password" formControlName="password" placeholder="••••••••" autocomplete="current-password" />
+      </label>
+
+      @if (erreur()) {
+        <p class="message-erreur">{{ erreur() }}</p>
+      }
+
+      <button type="submit" class="bouton-principal" [disabled]="chargement()">
+        @if (chargement()) {
+          Connexion en cours…
+        } @else {
+          Se connecter
+        }
+      </button>
+    </form>
+
+    <p class="aide">Compte de démonstration : <code>admin</code> / <code>Admin&#64;123</code></p>
+  </div>
+</div>

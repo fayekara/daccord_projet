@@ -1,0 +1,21 @@
+<div class="app-shell">
+  <header class="barre-haute">
+    <div class="marque">
+      <span class="marque-vnr">VNR</span>
+      <span class="marque-trait"></span>
+      <span class="marque-module">Gestion des Clients</span>
+    </div>
+
+    <div class="zone-utilisateur">
+      <span class="utilisateur">
+        {{ authService.username() }}
+        <span class="role-badge">{{ authService.role() }}</span>
+      </span>
+      <button type="button" class="bouton-deconnexion" (click)="seDeconnecter()">Déconnexion</button>
+    </div>
+  </header>
+
+  <main class="contenu">
+    <router-outlet></router-outlet>
+  </main>
+</div>

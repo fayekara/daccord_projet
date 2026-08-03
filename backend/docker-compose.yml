@@ -1,0 +1,37 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: vnr-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: vnr_clients
+      POSTGRES_USER: vnr_user
+      POSTGRES_PASSWORD: vnr_password
+    ports:
+      - "5432:5432"
+    volumes:
+      - vnr_pg_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U vnr_user -d vnr_clients"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  backend:
+    build: .
+    container_name: vnr-backend
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      DB_URL: jdbc:postgresql://postgres:5432/vnr_clients
+      DB_USERNAME: vnr_user
+      DB_PASSWORD: vnr_password
+      JWT_SECRET: cGxlYXNlLWNoYW5nZS10aGlzLXNlY3JldC1rZXktaW4tcHJvZHVjdGlvbi1taW4tMjU2LWJpdHM=
+      SERVER_PORT: 8080
+    ports:
+      - "8080:8080"
+
+volumes:
+  vnr_pg_data:
